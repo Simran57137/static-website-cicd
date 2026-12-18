@@ -1,5 +1,5 @@
 
-name: Static Website CI Pipeline
+name: Static Website CI CD Pipeline
 
 on:
   push:
@@ -10,9 +10,15 @@ on:
     branches:
       - main
 
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  validate:
-    name: Validate Website
+
+  build:
+    name: CI - Build and Validate
     runs-on: ubuntu-latest
 
     steps:
@@ -24,10 +30,34 @@ jobs:
           test -f index.html
           test -f style.css
           test -f script.js
-          echo "All website files are available."
+          echo "All website files found!"
 
       - name: Validate HTML
         run: |
           grep -qi "<html" index.html
           grep -qi "</html>" index.html
-          echo "HTML validation successful."
+          echo "HTML validation successful!"
+
+      - name: Package Website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    name: CD - Deploy Website
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
