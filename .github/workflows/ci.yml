@@ -1,24 +1,33 @@
+
 name: Static Website CI Pipeline
 
-on: 
- push: 
-  branches:
-   - main
+on:
+  push:
+    branches:
+      - main
 
- pull_request: 
-   branches:
-    - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
   validate:
-   - name: Validate website
-     runs-on: ubuntu-latest
- steps:  
-   - name: checkout repository
-     uses: actions/checkout@v4
+    name: Validate Website
+    runs-on: ubuntu-latest
 
-   - name: check website file
-     run:
-      grep -qi "<html" index.html
-      grep -qi "</html>" index.html
-      echo "HTML validation successful."
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Check Website Files
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f script.js
+          echo "All website files are available."
+
+      - name: Validate HTML
+        run: |
+          grep -qi "<html" index.html
+          grep -qi "</html>" index.html
+          echo "HTML validation successful."
